@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    # Синхронизируем папку проекта, чтобы файл базы данных сохранялся на ПК проверяющего
+    volumes:
+      - .:/app
+    environment:
+      # Передаем правильный путь к SQLite для контейнера
+      - DATABASE_URL=sqlite:///app/finance.db
