@@ -1,19 +1,34 @@
-# Базовый образ с Python
-FROM python:3.10-slim
+# Использовать стабильный базовый образ Python
+FROM python:3.12-slim
 
-# Устанавливаем рабочую папку в контейнере
+# Отключаем создание .pyc файлов и включаем моментальный вывод логов в консоль
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
-# Копируем и устанавливаем зависимости
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Устанавливаем системные зависимости для работы сборщика psycopg2 (драйвера базы данных)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-# Копируем весь проект (включая папку static)
+# Ставим Poetry глобально внутри контейнера
+RUN pip install --no-cache-dir poetry
+
+# Отключаем создание виртуальных окружений Poetry внутри докера
+RUN poetry config virtualenvs.create false
+
+# Копируем только файлы конфигурации зависимостей
+COPY pyproject.toml poetry.lock* ./
+
+# Устанавливаем библиотеки без пакета самого проекта
+RUN poetry install --no-root --no-interaction --no-ansi
+
+# Копируем весь остальной исходный код проекта
 COPY . .
 
-
-# Открываем порт для FastAPI
 EXPOSE 8000
-# Команда запуска FastAPI через Uvicorn.
-# Хост 0.0.0.0 обязателен, чтобы Docker выпускал порты наружу.
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# Запускаем через uvicorn с явным указанием папки приложения
+CMD ["uvicorn", "main:app", "--app-dir", "app", "--host", "0.0.0.0", "--port", "8000"]

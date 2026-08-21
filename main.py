@@ -28,5 +28,5 @@ Base.metadata.create_all(bind=engine)
 
 
 
-#   КАК ЗАПУСТИТЬ: 1)установить все из requiremrnts.txt   2)создать вирт окружение   3)запустить командой: uvicorn main:app --reload
+#   КАК ПО БЫСТРОМУ ЗАПУСТИТЬ: 1)установить все из requiremrnts.txt   2)создать вирт окружение   3)запустить командой: uvicorn main:app --reload
 # вбить в браузер: http://127.0.0.1:8000/static/index.html

@@ -1,6 +1,5 @@
 fastapi~=0.141.1
 pydantic~=2.13.4
-pip~=26.2.1
 typing_extensions~=4.16.0
 anitya_schema==2.3.0
 annotated-doc==0.0.5

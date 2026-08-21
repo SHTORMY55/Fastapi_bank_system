@@ -1,13 +1,38 @@
-version: '3.8'
-
 services:
+  # Контейнер с базой данных PostgreSQL
+  db:
+    image: postgres:16-alpine
+    container_name: bank_postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secure_bank_password
+      POSTGRES_DB: bank_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Контейнер вашего FastAPI веб-приложения
   web:
     build: .
+    container_name: fastapi_bank_app
+    restart: always
     ports:
       - "8000:8000"
-    # Синхронизируем папку проекта, чтобы файл базы данных сохранялся на ПК проверяющего
     volumes:
       - .:/app
+    working_dir: /app
+    # МЕНЯЕМ СТРОКУ КОМАНДЫ (заставляем Uvicorn смотреть внутрь папки app, которая уже в корне контейнера):
+    command: uvicorn main:app --app-dir app --host 0.0.0.0 --port 8000 --reload
     environment:
-      # Передаем правильный путь к SQLite для контейнера
-      - DATABASE_URL=sqlite:///app/finance.db
+      # Указываем правильный путь для импортов внутри контейнера
+      - PYTHONPATH=/app
+      - DATABASE_URL=postgresql://postgres:secure_bank_password@db:5432/bank_db
+    depends_on:
+      - db
+
+
+
+volumes:
+  postgres_data:
